@@ -1,0 +1,107 @@
+{
+  "exp_id": "E1.1",
+  "name": "single_neuron_linreg_baseline",
+  "seed": 2,
+  "config_hash": "ad857f",
+  "data": {
+    "name": "lab1_linreg",
+    "n_train": 12
+  },
+  "model": {
+    "name": "mlp",
+    "params_total": 2,
+    "params_trainable": 2
+  },
+  "train": {
+    "epochs_run": 10,
+    "epochs_planned": 10,
+    "early_stopped": false,
+    "best_epoch": null,
+    "wall_time_s": 0.13,
+    "wall_time_per_epoch_s": 0.013,
+    "peak_mem_mb": null,
+    "resumed_from_step": 0
+  },
+  "metrics": {
+    "train_loss": 333.341064453125,
+    "train_rmse": 18.257631301879883
+  },
+  "history": {
+    "x_unit": "epoch",
+    "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "loss": [
+      496.2630920410156,
+      460.1927185058594,
+      435.9122009277344,
+      416.7574768066406,
+      400.6284484863281,
+      386.5499267578125,
+      373.9768981933594,
+      362.5683288574219,
+      352.0946960449219,
+      342.392578125
+    ],
+    "train_rmse": [
+      22.27696418762207,
+      21.452102661132812,
+      20.878511428833008,
+      20.414640426635742,
+      20.015705108642578,
+      19.660873413085938,
+      19.338481903076172,
+      19.04122543334961,
+      18.764184951782227,
+      18.503854751586914
+    ]
+  },
+  "env": {
+    "torch": "2.5.1+cpu",
+    "python": "3.12.16",
+    "device": "cpu",
+    "device_name": "cpu",
+    "host": "local",
+    "precision": "fp32",
+    "num_workers": 0
+  },
+  "config": {
+    "seed": 2,
+    "device": "cpu",
+    "amp": true,
+    "smoke": false,
+    "resume": true,
+    "num_workers": 4,
+    "train": {
+      "epochs": 10,
+      "batch_size": 12,
+      "lr": 0.01,
+      "optimizer": "rmsprop",
+      "loss": "mse",
+      "metric": "rmse",
+      "metric_mode": "min",
+      "early_stopping": null,
+      "checkpoint_every": 1,
+      "log_unit": "epoch"
+    },
+    "name": "single_neuron_linreg_baseline",
+    "data": {
+      "name": "lab1_linreg",
+      "normalize": false
+    },
+    "model": {
+      "name": "mlp",
+      "hidden": []
+    },
+    "exp_id": "E1.1"
+  }
+}

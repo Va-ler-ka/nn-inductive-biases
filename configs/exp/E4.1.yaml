@@ -1,0 +1,14 @@
+name: mnist_conv2
+num_workers: 0
+data:
+  name: mnist_noise
+  download: false
+model:
+  name: autoencoder
+  layer_filters: [32, 64]
+train:
+  epochs: 30
+  batch_size: 128
+  lr: 0.001
+  loss: mse
+  metric: rmse

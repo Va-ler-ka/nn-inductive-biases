@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import time
-from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 import torch
@@ -149,8 +149,10 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
     # ---- возобновление (§4.1 п. 6) -------------------------------------------
     ckpt = Checkpointer(run_id, every=tcfg["checkpoint_every"])
     start_epoch, resumed_from = 0, 0
-    if cfg["resume"] and ckpt.exists():
+    checkpoint_used = False
+    if not cfg["smoke"] and cfg["resume"] and ckpt.exists():
         payload = ckpt.load(model, optimizer, scaler, map_location=device)
+        checkpoint_used = True
         start_epoch = payload["epoch"]
         resumed_from = start_epoch
         history = payload["history"]
@@ -187,7 +189,8 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
                     print(f"[{run_id}] ранняя остановка на эпохе {epoch}")
                 break
 
-        if ckpt.should_save(epoch):
+        if not cfg["smoke"] and ckpt.should_save(epoch) and epoch < tcfg["epochs"]:
+            checkpoint_used = True
             ckpt.save(
                 epoch=epoch, model=model, optimizer=optimizer,
                 scaler=scaler, history=history,
@@ -238,12 +241,14 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
     )
 
     path = results_mod.save(record, run_id, smoke=cfg["smoke"])
-    if not cfg["smoke"]:
-        ckpt.cleanup()
+    # Сохраняем последний чекпоинт для разбора, не подхватываем его повторно.
+    if checkpoint_used:
+        ckpt.path.rename(ckpt.dir / f"completed-{uuid4().hex}.pt")
 
     if verbose:
         summary = "  ".join(f"{k}={v:.4f}" for k, v in final.items())
         print(f"[{run_id}] {summary}  ({wall_time:.1f} c, {precision.label}, {device.type})")
-        print(f"    -> {Path(path).relative_to(results_mod.REPO_ROOT)}")
+        display = path.relative_to(results_mod.REPO_ROOT) if path.is_relative_to(results_mod.REPO_ROOT) else path
+        print(f"    -> {display}")
 
     return record.to_dict()

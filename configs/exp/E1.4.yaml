@@ -1,0 +1,19 @@
+name: noisy_plane
+num_workers: 0
+data:
+  name: lab1_plane
+  n_points: 500
+  noise_fraction: 0.08
+  val_fraction: 0.2
+model:
+  name: mlp
+  hidden: [60]
+train:
+  epochs: 3000
+  batch_size: 400
+  lr: 0.01
+  optimizer: adam
+  loss: ce
+  metric: accuracy
+  metric_mode: max
+  checkpoint_every: 100

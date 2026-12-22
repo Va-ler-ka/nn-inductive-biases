@@ -17,6 +17,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from statistics import mean, pstdev
 from typing import Any
+from uuid import uuid4
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RUNS_DIR = REPO_ROOT / "results" / "runs"
@@ -57,7 +58,12 @@ def save(record: RunRecord, run_id: str, smoke: bool = False) -> Path:
     directory = SMOKE_DIR if smoke else RUNS_DIR
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{run_id}.json"
-    with path.open("w", encoding="utf-8") as f:
+    if path.exists():
+        # Повтор того же сида не должен увеличивать число независимых запусков.
+        repeats = directory / "repeats"
+        repeats.mkdir(exist_ok=True)
+        path = repeats / f"{run_id}__{uuid4().hex}.json"
+    with path.open("x", encoding="utf-8") as f:
         json.dump(record.to_dict(), f, ensure_ascii=False, indent=2)
     return path
 

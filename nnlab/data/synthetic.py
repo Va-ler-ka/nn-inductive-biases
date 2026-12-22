@@ -67,3 +67,27 @@ def lab1_linreg(
         val=_to_dataset(x[val_idx], y[val_idx]),
         meta=meta,
     )
+
+
+@register_dataset("lab1_plane")
+def lab1_plane(n_points=800, bound=10.0, c=10.0, val_fraction=0.2,
+               noise_fraction=0.0, data_seed=0, noise_seed=1) -> DataBundle:
+    """Области ЛР1. Разбиение и шум фиксированы при смене сида модели."""
+    n_val = int(n_points * val_fraction)
+    if not 0 < n_val < n_points or not 0 <= noise_fraction <= 1 or bound <= 0:
+        raise ValueError("Проверьте размер выборки, доли валидации и шума, границы")
+    rng = np.random.default_rng(data_seed)
+    x, y = rng.uniform(-bound, bound, (2, n_points))
+    labels = np.where(x * y <= 0, 1, np.where(np.abs(x + y) < c, 0, 2))
+    noise = np.random.default_rng(noise_seed)
+    for i in noise.choice(n_points, int(n_points * noise_fraction), replace=False):
+        labels[i] = noise.choice([k for k in range(3) if k != labels[i]])
+    features = torch.tensor(np.column_stack((x, y)), dtype=torch.float32)
+    targets = torch.tensor(labels, dtype=torch.long)
+    indices = np.random.default_rng(data_seed).permutation(n_points)
+
+    def subset(idx):
+        return TensorDataset(features[idx], targets[idx])
+
+    return DataBundle(train=subset(indices[n_val:]), val=subset(indices[:n_val]),
+                      meta={"in_features": 2, "out_features": 3, "task": "classification"})
