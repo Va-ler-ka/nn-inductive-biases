@@ -129,5 +129,9 @@ def apply_smoke(cfg: dict) -> dict:
     cfg["train"]["epochs"] = 2
     cfg["train"]["early_stopping"] = None
     cfg["train"]["limit_batches"] = 2
+    if cfg["train"].get("finetune"):
+        cfg["train"]["finetune"]["after"] = 1
+    if cfg["data"]["name"] == "pet37":
+        cfg["train"]["batch_size"] = min(4, cfg["train"]["batch_size"])
     cfg["num_workers"] = 0
     return cfg

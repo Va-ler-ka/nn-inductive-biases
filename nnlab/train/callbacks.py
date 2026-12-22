@@ -77,7 +77,7 @@ class Checkpointer:
         tmp.replace(self.path)  # атомарно: обрыв во время записи не портит чекпоинт
 
     def load(self, model, optimizer, scaler, map_location) -> dict:
-        payload = torch.load(self.path, map_location=map_location, weights_only=False)
+        payload = torch.load(self.path, map_location="cpu", weights_only=False)
         model.load_state_dict(payload["model"])
         optimizer.load_state_dict(payload["optimizer"])
         if scaler is not None and payload.get("scaler") is not None:

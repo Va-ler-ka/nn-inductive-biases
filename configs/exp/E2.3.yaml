@@ -1,0 +1,23 @@
+name: pet_frozen
+num_workers: 0
+data:
+  name: pet37
+  size: 160
+  split_seed: 0
+  val_fraction: 0.2
+  augment: true
+model:
+  name: pet_mobile
+  pretrained: true
+train:
+  epochs: 10
+  batch_size: 32
+  lr: 0.001
+  optimizer: adam
+  loss: ce
+  metric: accuracy
+  metric_mode: max
+  early_stopping: {patience: 5}
+  checkpoint_every: 2
+save_weights: true
+evaluate_test: false

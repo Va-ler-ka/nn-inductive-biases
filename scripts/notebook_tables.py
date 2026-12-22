@@ -19,7 +19,7 @@ def render():
         "Таблицы извлечены командой `python -m scripts.notebook_tables`. "
         "Нумерация ячеек начинается с нуля. Для ЛР6 взяты таблицы из авторских выводов. "
         "Локальные запуски ЛР1 собраны [отдельно](summary.md). "
-        "Для ЛР5 итоговых оценок пока нет.",
+        "Для ЛР5 отдельно доступны [валидационные кривые](pix2pix/README.md).",
     ]
     for lab, sections in TABLES.items():
         (path,) = (ROOT / "colab").glob(f"NN_lab{lab}*.ipynb")

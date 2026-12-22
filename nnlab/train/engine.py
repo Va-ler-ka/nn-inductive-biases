@@ -130,7 +130,11 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
     bundle = build_dataset(cfg)
     train_loader = _make_loader(bundle.train, cfg, shuffle=True)
     val_loader = _make_loader(bundle.val, cfg, shuffle=False)
-    test_loader = _make_loader(bundle.test, cfg, shuffle=False)
+    test_loader = None
+    if cfg.get("evaluate_test", True) and not (cfg["smoke"] and "train_eval" in bundle.meta):
+        test_loader = _make_loader(bundle.test, cfg, shuffle=False)
+    train_eval = (_make_loader(bundle.meta["train_eval"], cfg, shuffle=False)
+                  if "train_eval" in bundle.meta else train_loader)
 
     model = build_model(cfg, bundle.meta).to(device)
     loss_fn = _LOSSES[tcfg["loss"]]()
@@ -163,11 +167,22 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
     if tcfg["early_stopping"] and val_loader is not None:
         stopper = EarlyStopping(mode=metric_mode, **tcfg["early_stopping"])
 
+    if resumed_from:
+        if stopper and payload.get("stopper"):
+            vars(stopper).update(payload["stopper"])
+        if "shuffle_state" in payload:
+            train_loader.generator.set_state(payload["shuffle_state"].cpu())
+
+    phase = tcfg.get("finetune")
     limit = tcfg.get("limit_batches")
     started = time.perf_counter()
     epoch = start_epoch
 
     for epoch in range(start_epoch + 1, tcfg["epochs"] + 1):
+        if phase and epoch == max(start_epoch, phase["after"]) + 1:
+            model.unfreeze(phase["first"])
+            for group in optimizer.param_groups:
+                group["lr"] = phase["lr"]
         train_loss, tr_pred, tr_true = _run_epoch(
             model, train_loader, loss_fn, optimizer, precision, scaler, limit
         )
@@ -194,6 +209,8 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
             ckpt.save(
                 epoch=epoch, model=model, optimizer=optimizer,
                 scaler=scaler, history=history,
+                extra={"stopper": vars(stopper) if stopper else None,
+                       "shuffle_state": train_loader.generator.get_state()},
             )
 
     if stopper is not None:
@@ -203,12 +220,19 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
 
     # ---- финальная оценка -----------------------------------------------------
     final: dict[str, float] = {}
-    for split, loader in (("train", train_loader), ("val", val_loader), ("test", test_loader)):
+    for split, loader in (("train", train_eval), ("val", val_loader), ("test", test_loader)):
         if loader is None:
             continue
         loss_value, pred, true = _run_epoch(model, loader, loss_fn, None, precision, None, limit)
         final[f"{split}_loss"] = loss_value
         final[f"{split}_{metric_name}"] = metrics_mod.compute(metric_name, pred, true)
+
+    if cfg.get("save_weights") and not cfg["smoke"]:
+        ckpt.dir.mkdir(parents=True, exist_ok=True)
+        weights = ckpt.dir / "best.pt"
+        if weights.exists():
+            weights = ckpt.dir / f"best-{uuid4().hex}.pt"
+        torch.save(model.state_dict(), weights)
 
     record = results_mod.RunRecord(
         exp_id=cfg["exp_id"],
@@ -218,6 +242,7 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
         data={"name": cfg["data"]["name"], **bundle.sizes()},
         model={"name": cfg["model"]["name"], **count_params(model)},
         train={
+            **({"weights": weights.name} if cfg.get("save_weights") and not cfg["smoke"] else {}),
             "epochs_run": epoch,
             "epochs_planned": tcfg["epochs"],
             "early_stopped": bool(stopper and stopper.stopped),
