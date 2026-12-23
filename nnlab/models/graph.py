@@ -1,6 +1,7 @@
 """ЛР6 · NN_lab6_last.ipynb. Модели для автономного запуска."""
 
 import torch
+from ..core.registry import register_model
 from torch import nn
 from torch.nn import functional as F
 
@@ -162,3 +163,22 @@ class GNNNodeClassifier(nn.Module):
         # Все вершины участвуют в вычислении представлений, метки — только у обучающего батча.
         h = self.post(self.embeddings())
         return self.out(h[ids])
+
+
+@register_model("cora_mlp")
+def cora_mlp(*, data_meta, **kwargs):
+    return CoraMLP(data_meta["x"], data_meta["out_features"], **kwargs)
+
+
+@register_model("cora_gnn")
+def cora_gnn(*, data_meta, **kwargs):
+    return GNNNodeClassifier(
+        data_meta["x"], data_meta["edges"], data_meta["out_features"], **kwargs
+    )
+
+
+@register_model("mpnn")
+def mpnn(*, data_meta, **kwargs):
+    from .molecules import MPNN
+
+    return MPNN(**kwargs)

@@ -8,3 +8,4 @@ from . import text  # noqa: F401
 from . import rul  # noqa: F401
 from . import segmentation  # noqa: F401
 from . import pix2pix  # noqa: F401
+from . import graph  # noqa: F401

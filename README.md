@@ -21,7 +21,7 @@
 | [5 · Генерация](defence/lab5.ipynb) | З1.1–З1.4, З2.1–З2.3. Выбор шага pix2pix | E4.11–E4.13 |
 | [6 · Графы](defence/lab6.ipynb) | З1.1–З1.2, З2.1–З2.3. Cora, BBBP и граф соседей | E5.1–E5.6 |
 
-[Статус по пунктам](defence/status.md) различает архивные результаты и повторы в общем движке. [Следующая серия M4 в Colab](colab/m4_on_colab.ipynb) включает проверку генераторов Pet и четыре режима шумоподавления.
+[Статус по пунктам](defence/status.md) различает архивные результаты и повторы в общем движке. [Результаты M4](results/colab_denoising/README.md) · [Аудит ЛР6](results/lab6/README.md) · [Повтор Cora](results/cora_cpu/README.md) · [Следующая серия BBBP в Colab](colab/graphs_on_colab.ipynb)
 
 ## Карта проекта
 
@@ -32,9 +32,9 @@
 | [ЛР3](colab/NN_lab3_last.ipynb) | Новости Reuters и остаточный ресурс двигателей FD001 | [BiLSTM](nnlab/models/text.py), [MLP и LSTM для FD001](nnlab/models/rul.py) |
 | [ЛР4](colab/NN_lab4_last.ipynb) | Сегментация Pet и огня, абляция сквозных соединений | [U-Net](nnlab/models/segmentation.py) |
 | [ЛР5](colab/NN_lab5.ipynb) | Генерация facades и Pet, выбор по валидации и парный тест facades | [pix2pix](nnlab/models/pix2pix.py) |
-| [ЛР6](colab/NN_lab6_last.ipynb) | Граф цитирования Cora, молекулы BBBP | [MLP и GNN для Cora](nnlab/models/graph.py) |
+| [ЛР6](colab/NN_lab6_last.ipynb) | Граф цитирования Cora, молекулы BBBP | [MLP и GNN для Cora](nnlab/models/graph.py), [MPNN для BBBP](nnlab/models/molecules.py) |
 
-Модули содержат выбранные модели из каждой работы. Общий цикл обучения поддерживает E1.1–E1.5, E2.1–E2.4, E3.1, E3.2, E3.5–E3.9, E4.1–E4.3, сегментацию E4.4–E4.9, pix2pix E4.11 и E4.13, парные варианты E5.5–E5.6. Остальные полные процедуры обучения пока находятся в ноутбуках.
+Модули содержат выбранные модели из каждой работы. Общий цикл обучения поддерживает E1.1–E1.5, E2.1–E2.4, E3.1, E3.2, E3.5–E3.9, E4.1–E4.3, сегментацию E4.4–E4.9, pix2pix E4.11 и E4.13, графовые модели E5.1–E5.6. Остальные полные процедуры обучения пока находятся в ноутбуках.
 
 ![Переобучение на плоскости](results/plane.png)
 
@@ -95,6 +95,7 @@ python -m scripts.run --exp E4.2 --smoke
 ## Работа в Colab
 
 - [Reuters](colab/reuters_on_colab.ipynb) — серия завершена, [сравнение четырёх вариантов](results/colab_reuters/README.md) отделено от CPU.
+- [Графы BBBP](colab/graphs_on_colab.ipynb) — исходный протокол и контроль пересечений SMILES. Для полной серии из 12 запусков нужен GPU и `FULL = True`. [Локальная установка и запуск](defence/status.md#графы-cora-и-bbbp).
 - [Сегментация Pet и огня](colab/segmentation_on_colab.ipynb) — сравнение U-Net с разными декодерами и схемами обучения. [Данные и запуск](defence/status.md#сегментация-pet-и-огня) · [Проверка весов ЛР4](results/segmentation_check.json).
 - [FD001](colab/fd001_on_colab.ipynb) — проверка и полная серия прогноза ресурса. Для GPU-серии установите `FULL = True` и выполните ячейки по порядку. Архив появится в `MyDrive/nnlab/coursework-fd001`.
 

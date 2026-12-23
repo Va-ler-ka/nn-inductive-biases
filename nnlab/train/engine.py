@@ -30,7 +30,14 @@ class RULMSE(nn.Module):
         return ((pred.float() - target) / 150).square().mean()
 
 
+class WeightedBCE(nn.Module):
+    def forward(self, pred, target):
+        weights = torch.where(target == 1, 0.5, 2.0)
+        return nn.functional.binary_cross_entropy_with_logits(pred, target, weight=weights)
+
+
 _LOSSES = {
+    "bbbp_bce": WeightedBCE,
     "seg_ce": segmentation.SegLoss,
     "seg_dice": lambda: segmentation.SegLoss(dice=True),
     "rul_mse": RULMSE,
@@ -127,7 +134,7 @@ def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batch
                         nn.utils.clip_grad_norm_(model.parameters(), clip_norm)
                     optimizer.step()
 
-            batch_n = x.size(0)
+            batch_n = y.size(0)
             total_loss += loss.item() * batch_n
             total_n += batch_n
             if isinstance(loss_fn, segmentation.SegLoss):
@@ -170,7 +177,7 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
         torch.set_num_threads(min(8, torch.get_num_threads()))
 
     bundle = build_dataset(cfg)
-    train_loader = _make_loader(bundle.train, cfg, shuffle=True)
+    train_loader = _make_loader(bundle.train, cfg, shuffle=tcfg.get("shuffle", True))
     val_loader = _make_loader(bundle.val, cfg, shuffle=False)
     test_loader = None
     if cfg.get("evaluate_test", True) and not (cfg["smoke"] and cfg["data"]["name"] in ("pet37", "reuters", "fd001", "pet_masks", "fire_masks")):
@@ -276,6 +283,10 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
         )
         if isinstance(pred, dict):
             final.update({f"{split}_{k}": v for k, v in pred.items()})
+        if metric_name == "roc_auc":
+            final[f"{split}_accuracy"] = float(((pred >= 0) == true).mean())
+        if cfg["data"]["name"] == "cora":
+            final[f"{split}_macro_f1"] = metrics_mod.macro_f1(pred, true)
         if tcfg["loss"] == "rul_mse":
             final[f"{split}_mae"] = metrics_mod.mae(pred,true)
             if split == "test":
@@ -296,7 +307,7 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
         name=cfg.get("name", cfg["exp_id"]),
         seed=cfg["seed"],
         config_hash=cfg_mod.config_hash(cfg),
-        data={"name": cfg["data"]["name"], **bundle.sizes()},
+        data={"name": cfg["data"]["name"], **bundle.sizes(), **bundle.meta.get("audit", {})},
         model={"name": cfg["model"]["name"], **count_params(model)},
         train={
             **({"weights": weights.name} if cfg.get("save_weights") and not cfg["smoke"] else {}),

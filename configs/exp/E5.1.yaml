@@ -1,0 +1,19 @@
+name: Cora MLP
+amp: false
+num_workers: 0
+evaluate_test: false
+save_weights: true
+data: {name: cora}
+model: {name: cora_mlp, width: 32, dropout: 0.5}
+train:
+  epochs: 300
+  batch_size: 256
+  shuffle: true
+  lr: 0.01
+  optimizer: adam
+  optimizer_options: {eps: 0.0000001}
+  metric: accuracy
+  metric_mode: max
+  loss: ce
+  early_stopping: {patience: 50}
+  checkpoint_every: 10

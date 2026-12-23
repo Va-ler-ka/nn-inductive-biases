@@ -54,3 +54,12 @@ def macro_f1(y_pred, y_true):
     matrix = np.bincount(y_true.ravel() * n + y_pred.argmax(1), minlength=n*n).reshape(n,n)
     denominator = matrix.sum(0) + matrix.sum(1)
     return float((2 * matrix.diagonal() / np.maximum(denominator, 1)).mean())
+
+
+@register_metric("roc_auc")
+def roc_auc(y_pred, y_true):
+    from sklearn.metrics import roc_auc_score
+
+    if np.unique(y_true).size != 2:
+        raise ValueError('ROC-AUC требует оба класса')
+    return float(roc_auc_score(y_true.ravel(), y_pred.ravel()))

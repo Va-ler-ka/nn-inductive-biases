@@ -1,0 +1,19 @@
+name: BBBP MPNN
+amp: false
+num_workers: 0
+evaluate_test: false
+save_weights: true
+data: {name: bbbp, exclude_overlap: false}
+model: {name: mpnn, pooling: unmasked, dropout: 0.0}
+train:
+  epochs: 40
+  batch_size: 32
+  shuffle: false
+  lr: 0.0005
+  optimizer: adam
+  optimizer_options: {eps: 0.0000001}
+  metric: roc_auc
+  metric_mode: max
+  loss: bbbp_bce
+  early_stopping: {patience: 40}
+  checkpoint_every: 10
