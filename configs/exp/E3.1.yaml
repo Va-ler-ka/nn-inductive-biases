@@ -1,0 +1,21 @@
+name: reuters_bow
+num_workers: 0
+evaluate_test: false
+data:
+  name: reuters
+  encoding: bow
+  vocab_size: 10000
+  split_seed: 0
+model:
+  name: bow
+  l1: 0.0
+train:
+  epochs: 10
+  batch_size: 512
+  lr: 0.001
+  optimizer: rmsprop
+  optimizer_options: {alpha: 0.9, eps: 0.0000001}
+  loss: ce
+  metric: macro_f1
+  metric_mode: max
+  checkpoint_every: 2

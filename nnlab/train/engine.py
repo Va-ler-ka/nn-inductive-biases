@@ -58,6 +58,7 @@ def _make_loader(dataset, cfg: dict, *, shuffle: bool) -> DataLoader | None:
         dataset,
         batch_size=batch_size,
         shuffle=shuffle,
+        collate_fn=getattr(dataset, "collate", None),
         num_workers=workers,
         worker_init_fn=seeding.worker_init_fn if workers > 0 else None,
         generator=seeding.make_generator(cfg["seed"]),
@@ -91,6 +92,8 @@ def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batch
             ):
                 out = model(x)
                 loss = loss_fn(out, y)
+                if training and getattr(model, "l1", 0):
+                    loss = loss + model.penalty()
 
             if training:
                 if scaler is not None:
@@ -131,14 +134,14 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
     train_loader = _make_loader(bundle.train, cfg, shuffle=True)
     val_loader = _make_loader(bundle.val, cfg, shuffle=False)
     test_loader = None
-    if cfg.get("evaluate_test", True) and not (cfg["smoke"] and "train_eval" in bundle.meta):
+    if cfg.get("evaluate_test", True) and not (cfg["smoke"] and cfg["data"]["name"] in ("pet37", "reuters")):
         test_loader = _make_loader(bundle.test, cfg, shuffle=False)
     train_eval = (_make_loader(bundle.meta["train_eval"], cfg, shuffle=False)
                   if "train_eval" in bundle.meta else train_loader)
 
     model = build_model(cfg, bundle.meta).to(device)
     loss_fn = _LOSSES[tcfg["loss"]]()
-    optimizer = _OPTIMIZERS[tcfg["optimizer"]](model.parameters(), lr=tcfg["lr"])
+    optimizer = _OPTIMIZERS[tcfg["optimizer"]](model.parameters(), lr=tcfg["lr"], **tcfg.get("optimizer_options", {}))
     scaler = torch.amp.GradScaler(device.type) if precision.use_scaler else None
 
     metric_name = tcfg["metric"]

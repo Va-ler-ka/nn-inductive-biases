@@ -1,6 +1,7 @@
 """E2.5–E2.6. Выбор архитектуры по val до обращения к тестовым изображениям."""
 
 import argparse
+import json
 from pathlib import Path
 from statistics import mean, pstdev
 
@@ -84,11 +85,35 @@ def export(record, output, device):
         np.savez_compressed(f, **arrays)
 
 
+def test_table(report, chosen):
+    if report["selected_before_test"] != run_id(chosen["config"]) or report["n_test"] != 3669:
+        raise ValueError("Неверная выборка или модель E2.6")
+    lines = [
+        "",
+        "## Официальный test · 3669 изображений",
+        "",
+        "Оценка на CPU в FP32 после выбора модели по val. [Число верных ответов](pet_test.json).",
+        "",
+        "| ID | Модель | Сид 0 | Сид 1 | Сид 2 | Accuracy ± σ |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    names = ("MLP", "CNN", "MobileNetV2, заморозка", "MobileNetV2, дообучение")
+    for exp, name in zip(EXPS, names):
+        keys = [run_id(load_config(exp, [f"seed={s}"])) for s in range(3)]
+        acc = [100 * report["correct"][key] / report["n_test"] for key in keys]
+        scores = " | ".join(f"{v:.2f}%" for v in acc)
+        lines.append(f"| {exp} | {name} | {scores} | {mean(acc):.2f} ± {pstdev(acc):.2f}% |")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export", type=Path, help="Новый файл .npz в data/")
     args = parser.parse_args()
     report, chosen = compare(load_all())
+    test_path = REPO_ROOT / "results/pet_test.json"
+    if test_path.exists():
+        report += test_table(json.loads(test_path.read_text(encoding="utf8")), chosen)
     print(report)
     (REPO_ROOT / "results/pets.md").write_text(report, encoding="utf8")
     if args.export:

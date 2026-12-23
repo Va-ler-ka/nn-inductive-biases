@@ -1,0 +1,22 @@
+name: plane_mlp
+device: cpu
+num_workers: 0
+data:
+  name: knn_nodes
+  source: plane
+  fraction: 0.05
+  k: 10
+  mask_seed: run
+model:
+  name: node_classifier
+  graph: false
+  width: 64
+train:
+  epochs: 80
+  batch_size: 4096
+  lr: 0.01
+  optimizer: adam
+  loss: ce
+  metric: accuracy
+  metric_mode: max
+  checkpoint_every: 100

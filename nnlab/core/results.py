@@ -113,11 +113,17 @@ def aggregate(runs: list[dict]) -> list[dict]:
         # §5.7: смешанные устройства -> время не усредняем
         time_mean = mean(times) if times and len(devices) == 1 else None
 
+        label = items[0]["name"]
+        cfg = items[0].get("config", {})
+        if cfg.get("data", {}).get("name") == "knn_nodes":
+            label += f" ({cfg['data']['fraction']:.0%})"
+        if exp_id == "E3.1" and "l1" in cfg.get("model", {}):
+            label += f" (L1={cfg['model']['l1']})"
         rows.append(
             {
                 "exp_id": exp_id,
                 "config_hash": cfg_hash,
-                "name": items[0]["name"],
+                "name": label,
                 "n_seeds": len(items),
                 "devices": sorted(devices),
                 "precisions": sorted(precisions),

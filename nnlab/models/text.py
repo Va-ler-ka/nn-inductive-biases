@@ -4,6 +4,9 @@ import torch
 from torch import nn
 from torch.nn.utils.rnn import pack_padded_sequence
 
+from torch.nn import functional as F
+from ..core.registry import register_model
+
 NUM_WORDS, NUM_CLASSES, PAD, UNK = 10000, 5, 0, 1
 
 
@@ -41,7 +44,9 @@ class TextLSTM(nn.Module):
         self.word_dropout = word_dropout
         self.use_packing = use_packing
 
-    def forward(self, tokens, lengths):
+    def forward(self, tokens, lengths=None):
+        if lengths is None:
+            lengths = (tokens != PAD).sum(dim=1)
         if self.training and self.word_dropout > 0:
             drop = (torch.rand(tokens.shape, device=tokens.device) < self.word_dropout) & (
                 tokens != PAD
@@ -57,3 +62,41 @@ class TextLSTM(nn.Module):
         # h_n[1] - обратного после первого; вместе это return_sequences=False в Keras
         h = torch.cat([h_n[0], h_n[1]], dim=1)
         return self.head(self.dropout(h))
+
+
+class BagOfWordsMLP(nn.Module):
+    def __init__(self, num_words=NUM_WORDS, num_classes=NUM_CLASSES, hidden=256, dropout=0.5):
+        super().__init__()
+        self.fc1 = nn.Linear(num_words, hidden)
+        self.fc2 = nn.Linear(hidden, hidden)
+        self.out = nn.Linear(hidden, num_classes)
+        self.dropout = nn.Dropout(dropout)
+        # инициализация как у Dense в Keras (glorot_uniform, нулевые смещения):
+        # при сильном L1 стартовая величина весов заметно влияет на итог
+        for layer in (self.fc1, self.fc2, self.out):
+            nn.init.xavier_uniform_(layer.weight)
+            nn.init.zeros_(layer.bias)
+
+    def forward(self, x):
+        x = self.dropout(F.relu(self.fc1(x)))
+        x = self.dropout(F.relu(self.fc2(x)))
+        return self.out(x)  # логиты: softmax внутри cross_entropy
+
+    def penalty(self):
+        return self.l1 * (self.fc1.weight.abs().sum() + self.fc2.weight.abs().sum())
+
+
+@register_model("bow")
+def build_bow(*, data_meta, l1=0.0):
+    if data_meta["encoding"] != "bow":
+        raise ValueError("MLP требует multi-hot")
+    model = BagOfWordsMLP(data_meta["in_features"], data_meta["out_features"])
+    model.l1 = l1
+    return model
+
+
+@register_model("bilstm")
+def build_lstm(*, data_meta, **kwargs):
+    if data_meta["encoding"] != "tokens":
+        raise ValueError("BiLSTM требует последовательности токенов")
+    return TextLSTM(data_meta["in_features"], data_meta["out_features"], **kwargs)

@@ -60,6 +60,8 @@ def register_model(name: str):
 def build_dataset(cfg: dict) -> DataBundle:
     spec = dict(cfg["data"])
     name = spec.pop("name")
+    if spec.get("mask_seed") == "run":
+        spec["mask_seed"] = cfg["seed"]
     if name not in _DATASETS:
         raise KeyError(f"Неизвестный датасет '{name}'. Есть: {sorted(_DATASETS)}")
     return _DATASETS[name](**spec)

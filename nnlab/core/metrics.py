@@ -46,3 +46,11 @@ def is_better(name_mode: str, new: float, best: float, min_delta: float = 0.0) -
     if name_mode == "min":
         return new < best - min_delta
     return new > best + min_delta
+
+
+@register_metric("macro_f1")
+def macro_f1(y_pred, y_true):
+    n = y_pred.shape[1]
+    matrix = np.bincount(y_true.ravel() * n + y_pred.argmax(1), minlength=n*n).reshape(n,n)
+    denominator = matrix.sum(0) + matrix.sum(1)
+    return float((2 * matrix.diagonal() / np.maximum(denominator, 1)).mean())

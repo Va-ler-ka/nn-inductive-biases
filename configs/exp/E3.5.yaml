@@ -1,0 +1,24 @@
+name: reuters_bilstm_regularized
+num_workers: 0
+evaluate_test: false
+data:
+  name: reuters
+  encoding: tokens
+  vocab_size: 10000
+  split_seed: 0
+model:
+  name: bilstm
+  emb_dim: 64
+  hidden: 64
+  dropout: 0.3
+  word_dropout: 0.1
+train:
+  epochs: 40
+  batch_size: 128
+  lr: 0.003
+  optimizer: adamw
+  loss: ce
+  metric: macro_f1
+  metric_mode: max
+  checkpoint_every: 2
+  early_stopping: {patience: 5}

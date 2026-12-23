@@ -1,0 +1,21 @@
+{
+  "selected_before_test": "E2.4__e4beb2__seed0",
+  "n_test": 3669,
+  "device": "cpu",
+  "precision": "fp32",
+  "torch": "2.5.1+cpu",
+  "correct": {
+    "E2.1__c17036__seed0": 157,
+    "E2.1__c17036__seed1": 203,
+    "E2.1__c17036__seed2": 138,
+    "E2.2__2f3b36__seed0": 968,
+    "E2.2__2f3b36__seed1": 859,
+    "E2.2__2f3b36__seed2": 932,
+    "E2.3__28df53__seed0": 3059,
+    "E2.3__28df53__seed1": 3078,
+    "E2.3__28df53__seed2": 3064,
+    "E2.4__e4beb2__seed0": 3031,
+    "E2.4__e4beb2__seed1": 3053,
+    "E2.4__e4beb2__seed2": 3060
+  }
+}

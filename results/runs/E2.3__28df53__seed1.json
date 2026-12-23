@@ -1,0 +1,143 @@
+{
+  "exp_id": "E2.3",
+  "name": "pet_frozen",
+  "seed": 1,
+  "config_hash": "28df53",
+  "data": {
+    "name": "pet37",
+    "n_train": 2944,
+    "n_val": 736,
+    "n_test": 3669
+  },
+  "model": {
+    "name": "pet_mobile",
+    "params_total": 2271269,
+    "params_trainable": 47397
+  },
+  "train": {
+    "weights": "best.pt",
+    "epochs_run": 10,
+    "epochs_planned": 10,
+    "early_stopped": false,
+    "best_epoch": 7,
+    "wall_time_s": 88.58,
+    "wall_time_per_epoch_s": 8.858,
+    "peak_mem_mb": 118.2,
+    "resumed_from_step": 0
+  },
+  "metrics": {
+    "train_loss": 0.2094118886667749,
+    "train_accuracy": 0.9473505434782609,
+    "val_loss": 0.46885115944820904,
+    "val_accuracy": 0.8614130434782609
+  },
+  "history": {
+    "x_unit": "epoch",
+    "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "loss": [
+      1.56495433786641,
+      0.6190216159043105,
+      0.4804639388685641,
+      0.43283707616121875,
+      0.3679758104617181,
+      0.32814504546315776,
+      0.2970890670042971,
+      0.29979634349760803,
+      0.2582768462598324,
+      0.23124916033576365
+    ],
+    "val_loss": [
+      0.6899479316628497,
+      0.5291495349096216,
+      0.5171485672826353,
+      0.5089106728201327,
+      0.4683560223683067,
+      0.46511993816365366,
+      0.46885115944820904,
+      0.49728720149268274,
+      0.47545515130395477,
+      0.49351255206958106
+    ],
+    "val_accuracy": [
+      0.8179347826086957,
+      0.8410326086956522,
+      0.842391304347826,
+      0.8355978260869565,
+      0.8464673913043478,
+      0.8559782608695652,
+      0.8614130434782609,
+      0.8410326086956522,
+      0.8464673913043478,
+      0.8410326086956522
+    ],
+    "train_accuracy": [
+      0.5777853260869565,
+      0.8182744565217391,
+      0.8481657608695652,
+      0.860733695652174,
+      0.8821331521739131,
+      0.8987771739130435,
+      0.9031929347826086,
+      0.9018342391304348,
+      0.9120244565217391,
+      0.9256114130434783
+    ]
+  },
+  "env": {
+    "torch": "2.14.1+cu130",
+    "python": "3.13.18",
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "host": "colab",
+    "precision": "bf16",
+    "num_workers": 0
+  },
+  "config": {
+    "seed": 1,
+    "device": "auto",
+    "amp": true,
+    "smoke": false,
+    "resume": true,
+    "num_workers": 0,
+    "train": {
+      "epochs": 10,
+      "batch_size": 32,
+      "lr": 0.001,
+      "optimizer": "adam",
+      "loss": "ce",
+      "metric": "accuracy",
+      "metric_mode": "max",
+      "early_stopping": {
+        "patience": 5
+      },
+      "checkpoint_every": 2,
+      "log_unit": "epoch"
+    },
+    "name": "pet_frozen",
+    "data": {
+      "name": "pet37",
+      "size": 160,
+      "split_seed": 0,
+      "val_fraction": 0.2,
+      "augment": true
+    },
+    "model": {
+      "name": "pet_mobile",
+      "pretrained": true
+    },
+    "save_weights": true,
+    "evaluate_test": false,
+    "exp_id": "E2.3"
+  }
+}

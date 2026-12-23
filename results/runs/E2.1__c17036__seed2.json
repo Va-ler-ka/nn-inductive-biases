@@ -1,0 +1,136 @@
+{
+  "exp_id": "E2.1",
+  "name": "pet_mlp_matched",
+  "seed": 2,
+  "config_hash": "c17036",
+  "data": {
+    "name": "pet37",
+    "n_train": 2944,
+    "n_val": 736,
+    "n_test": 3669
+  },
+  "model": {
+    "name": "mlp",
+    "params_total": 1229445,
+    "params_trainable": 1229445
+  },
+  "train": {
+    "weights": "best.pt",
+    "epochs_run": 8,
+    "epochs_planned": 20,
+    "early_stopped": true,
+    "best_epoch": 3,
+    "wall_time_s": 53.42,
+    "wall_time_per_epoch_s": 6.678,
+    "peak_mem_mb": 51.6,
+    "resumed_from_step": 0
+  },
+  "metrics": {
+    "train_loss": 4.308629740839419,
+    "train_accuracy": 0.05638586956521739,
+    "val_loss": 4.420405678127123,
+    "val_accuracy": 0.05570652173913043
+  },
+  "history": {
+    "x_unit": "epoch",
+    "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "loss": [
+      3.8968419614045517,
+      3.8102098547894023,
+      3.7952754808508833,
+      3.8083350554756494,
+      3.800265104874321,
+      3.7944296131963315,
+      3.7800054705661275,
+      3.7850348431131113
+    ],
+    "val_loss": [
+      4.300770635190218,
+      4.347267150878906,
+      4.420405678127123,
+      4.494392726732337,
+      4.43690358037534,
+      4.55370164954144,
+      4.6416493291440215,
+      4.6532460088315215
+    ],
+    "val_accuracy": [
+      0.04483695652173913,
+      0.04483695652173913,
+      0.05570652173913043,
+      0.04076086956521739,
+      0.042119565217391304,
+      0.04483695652173913,
+      0.050271739130434784,
+      0.036684782608695655
+    ],
+    "train_accuracy": [
+      0.03804347826086957,
+      0.033627717391304345,
+      0.034646739130434784,
+      0.04076086956521739,
+      0.036684782608695655,
+      0.03125,
+      0.03736413043478261,
+      0.03770380434782609
+    ]
+  },
+  "env": {
+    "torch": "2.14.1+cu130",
+    "python": "3.13.18",
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "host": "colab",
+    "precision": "bf16",
+    "num_workers": 0
+  },
+  "config": {
+    "seed": 2,
+    "device": "auto",
+    "amp": true,
+    "smoke": false,
+    "resume": true,
+    "num_workers": 0,
+    "train": {
+      "epochs": 20,
+      "batch_size": 32,
+      "lr": 0.0001,
+      "optimizer": "adam",
+      "loss": "ce",
+      "metric": "accuracy",
+      "metric_mode": "max",
+      "early_stopping": {
+        "patience": 5
+      },
+      "checkpoint_every": 2,
+      "log_unit": "epoch"
+    },
+    "name": "pet_mlp_matched",
+    "data": {
+      "name": "pet37",
+      "size": 160,
+      "split_seed": 0,
+      "val_fraction": 0.2,
+      "augment": true
+    },
+    "model": {
+      "name": "mlp",
+      "flatten": true,
+      "hidden": [
+        16
+      ]
+    },
+    "save_weights": true,
+    "evaluate_test": false,
+    "exp_id": "E2.1"
+  }
+}
