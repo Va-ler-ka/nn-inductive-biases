@@ -1,0 +1,142 @@
+{
+  "exp_id": "E3.1",
+  "name": "reuters_bow",
+  "seed": 2,
+  "config_hash": "0be93f",
+  "data": {
+    "name": "reuters",
+    "n_train": 4129,
+    "n_val": 1032,
+    "n_test": 2063
+  },
+  "model": {
+    "name": "bow",
+    "params_total": 2627333,
+    "params_trainable": 2627333
+  },
+  "train": {
+    "epochs_run": 10,
+    "epochs_planned": 10,
+    "early_stopped": false,
+    "best_epoch": null,
+    "wall_time_s": 2.89,
+    "wall_time_per_epoch_s": 0.289,
+    "peak_mem_mb": 81.2,
+    "resumed_from_step": 0
+  },
+  "metrics": {
+    "train_loss": 0.00665453219971581,
+    "train_macro_f1": 0.9973975641362927,
+    "val_loss": 0.14329405209814855,
+    "val_macro_f1": 0.9584552563813666
+  },
+  "history": {
+    "x_unit": "epoch",
+    "x": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "loss": [
+      0.9343756067461239,
+      0.2764533780087539,
+      0.13471903458876425,
+      0.07946430661774888,
+      0.04726667945257657,
+      0.030309474941989965,
+      0.023533978280851554,
+      0.016094327608579498,
+      0.012761507319556513,
+      0.01026085907172481
+    ],
+    "val_loss": [
+      0.38307929963104487,
+      0.2036918041317962,
+      0.15920634290506674,
+      0.14835796430129414,
+      0.12697037534658298,
+      0.14125225502391195,
+      0.1340705792802249,
+      0.15741828315017758,
+      0.15360687476719997,
+      0.14329405209814855
+    ],
+    "val_macro_f1": [
+      0.6915717398070339,
+      0.8889614825282408,
+      0.9213898227609189,
+      0.948802144885612,
+      0.9576301966889332,
+      0.9481553980287112,
+      0.9552371039466593,
+      0.9505404843249853,
+      0.95506875254926,
+      0.9584552563813666
+    ],
+    "train_macro_f1": [
+      0.3658443814447714,
+      0.799417992208432,
+      0.9336975028034564,
+      0.9730756631858739,
+      0.9789780866051178,
+      0.9911414873331937,
+      0.9901779493935946,
+      0.9944078786450555,
+      0.9960854632194982,
+      0.9973975641362927
+    ]
+  },
+  "env": {
+    "torch": "2.14.1+cu130",
+    "python": "3.13.18",
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "host": "colab",
+    "precision": "bf16",
+    "num_workers": 0
+  },
+  "config": {
+    "seed": 2,
+    "device": "auto",
+    "amp": true,
+    "smoke": false,
+    "resume": true,
+    "num_workers": 0,
+    "train": {
+      "epochs": 10,
+      "batch_size": 512,
+      "lr": 0.001,
+      "optimizer": "rmsprop",
+      "loss": "ce",
+      "metric": "macro_f1",
+      "metric_mode": "max",
+      "early_stopping": null,
+      "checkpoint_every": 2,
+      "log_unit": "epoch",
+      "optimizer_options": {
+        "alpha": 0.9,
+        "eps": 1e-07
+      }
+    },
+    "name": "reuters_bow",
+    "evaluate_test": false,
+    "data": {
+      "name": "reuters",
+      "encoding": "bow",
+      "vocab_size": 10000,
+      "split_seed": 0
+    },
+    "model": {
+      "name": "bow",
+      "l1": 0.0
+    },
+    "exp_id": "E3.1"
+  }
+}

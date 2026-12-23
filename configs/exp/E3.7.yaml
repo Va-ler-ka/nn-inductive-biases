@@ -1,0 +1,24 @@
+name: fd001_lstm
+num_workers: 0
+evaluate_test: false
+save_weights: true
+data:
+  name: fd001
+  split_seed: 0
+  padding: batch
+model:
+  name: rul_lstm
+  hidden: 128
+  batch_norm: false
+train:
+  epochs: 40
+  batch_size: 64
+  lr: 0.001
+  optimizer: adamw
+  optimizer_options: {weight_decay: 0.0}
+  loss: rul_mse
+  metric: rmse
+  metric_mode: min
+  clip_norm: 1.0
+  checkpoint_every: 5
+  early_stopping: {patience: 10}

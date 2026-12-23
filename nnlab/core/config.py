@@ -131,7 +131,7 @@ def apply_smoke(cfg: dict) -> dict:
     cfg["train"]["limit_batches"] = 2
     if cfg["train"].get("finetune"):
         cfg["train"]["finetune"]["after"] = 1
-    if cfg["data"]["name"] in ("pet37", "reuters"):
+    if cfg["data"]["name"] in ("pet37", "reuters", "fd001"):
         cfg["train"]["batch_size"] = min(4, cfg["train"]["batch_size"])
     cfg["num_workers"] = 0
     return cfg

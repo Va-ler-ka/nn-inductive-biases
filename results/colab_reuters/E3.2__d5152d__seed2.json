@@ -1,0 +1,110 @@
+{
+  "exp_id": "E3.2",
+  "name": "reuters_bilstm",
+  "seed": 2,
+  "config_hash": "d5152d",
+  "data": {
+    "name": "reuters",
+    "n_train": 4129,
+    "n_val": 1032,
+    "n_test": 2063
+  },
+  "model": {
+    "name": "bilstm",
+    "params_total": 431775,
+    "params_trainable": 431775
+  },
+  "train": {
+    "epochs_run": 4,
+    "epochs_planned": 4,
+    "early_stopped": false,
+    "best_epoch": null,
+    "wall_time_s": 3.02,
+    "wall_time_per_epoch_s": 0.755,
+    "peak_mem_mb": 205.3,
+    "resumed_from_step": 0
+  },
+  "metrics": {
+    "train_loss": 0.944134664783815,
+    "train_macro_f1": 0.16757604076698754,
+    "val_loss": 0.9615549486736918,
+    "val_macro_f1": 0.14872053678958536
+  },
+  "history": {
+    "x_unit": "epoch",
+    "x": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "loss": [
+      1.5646456462126086,
+      1.404285049403831,
+      1.2222404595754082,
+      1.0258381079027976
+    ],
+    "val_loss": [
+      1.4552371002906976,
+      1.274425417877907,
+      1.0714726411094961,
+      0.9615549486736918
+    ],
+    "val_macro_f1": [
+      0.1712408959736155,
+      0.16986814576947404,
+      0.16138539188953996,
+      0.14872053678958536
+    ],
+    "train_macro_f1": [
+      0.18804224571685807,
+      0.19757047027037566,
+      0.1870043142587306,
+      0.17790351915471
+    ]
+  },
+  "env": {
+    "torch": "2.14.1+cu130",
+    "python": "3.13.18",
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "host": "colab",
+    "precision": "bf16",
+    "num_workers": 0
+  },
+  "config": {
+    "seed": 2,
+    "device": "auto",
+    "amp": true,
+    "smoke": false,
+    "resume": true,
+    "num_workers": 0,
+    "train": {
+      "epochs": 4,
+      "batch_size": 512,
+      "lr": 0.001,
+      "optimizer": "adam",
+      "loss": "ce",
+      "metric": "macro_f1",
+      "metric_mode": "max",
+      "early_stopping": null,
+      "checkpoint_every": 2,
+      "log_unit": "epoch"
+    },
+    "name": "reuters_bilstm",
+    "evaluate_test": false,
+    "data": {
+      "name": "reuters",
+      "encoding": "tokens",
+      "vocab_size": 10000,
+      "split_seed": 0
+    },
+    "model": {
+      "name": "bilstm",
+      "hidden": 45,
+      "emb_dropout": 0.1,
+      "dropout": 0.1
+    },
+    "exp_id": "E3.2"
+  }
+}

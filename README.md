@@ -2,7 +2,7 @@
 
 [Готовность и сценарий демо](defence/status.md) · [Запуск в Colab](colab/run_on_colab.ipynb) · [Графики ЛР5](results/pix2pix/README.md)
 
-[Pet-37 и test](results/pets.md) · [Графы и доля разметки](results/graphs.md) · [Маскирование BiLSTM](results/reuters_batches.md) · [Colab для Reuters](colab/reuters_on_colab.ipynb)
+[Pet-37 и test](results/pets.md) · [Графы и доля разметки](results/graphs.md) · [Маскирование BiLSTM](results/reuters_batches.md) · [Reuters на T4](results/colab_reuters/README.md) · [Новый запуск FD001](colab/fd001_on_colab.ipynb)
 
 **[Читать курсовую](defence/coursework.md)** · [Общий реестр](results/summary.md) · [Результаты Colab](results/colab.md) · [План экспериментов v3](PROJECT_SPEC.md)
 
@@ -14,12 +14,12 @@
 |---|---|---|
 | [ЛР1](colab/NN_lab1_last.ipynb) | Регрессия, границы классов, переобучение | [MLP](nnlab/models/mlp.py) |
 | [ЛР2](colab/NN_lab2_last.ipynb) | MobileNetV2 на 10 породах Pet, устранение шума на MNIST и Pet | [Автоэнкодер](nnlab/models/autoencoder.py) |
-| [ЛР3](colab/NN_lab3_last.ipynb) | Новости Reuters и остаточный ресурс двигателей FD001 | [BiLSTM](nnlab/models/text.py) |
+| [ЛР3](colab/NN_lab3_last.ipynb) | Новости Reuters и остаточный ресурс двигателей FD001 | [BiLSTM](nnlab/models/text.py), [MLP и LSTM для FD001](nnlab/models/rul.py) |
 | [ЛР4](colab/NN_lab4_last.ipynb) | Сегментация Pet и огня, абляция сквозных соединений | [U-Net](nnlab/models/segmentation.py) |
 | [ЛР5](colab/NN_lab5.ipynb) | Генерация facades и Pet, два полных прогона и валидация, test предстоит | [pix2pix](nnlab/models/pix2pix.py) |
 | [ЛР6](colab/NN_lab6_last.ipynb) | Граф цитирования Cora, молекулы BBBP | [MLP и GNN для Cora](nnlab/models/graph.py) |
 
-Модули содержат выбранные модели из каждой работы. Общий цикл обучения поддерживает E1.1–E1.5, E2.1–E2.4, E3.1, E3.2, E3.5, E4.1–E4.2 и парные варианты E5.5–E5.6. Остальные полные процедуры обучения пока находятся в ноутбуках.
+Модули содержат выбранные модели из каждой работы. Общий цикл обучения поддерживает E1.1–E1.5, E2.1–E2.4, E3.1, E3.2, E3.5–E3.9, E4.1–E4.2 и парные варианты E5.5–E5.6. Остальные полные процедуры обучения пока находятся в ноутбуках.
 
 ![Переобучение на плоскости](results/plane.png)
 
@@ -78,6 +78,10 @@ python -m scripts.run --exp E4.2 --smoke
 ![Графовый эксперимент](results/graphs.png)
 
 ## Работа в Colab
+
+- [Reuters](colab/reuters_on_colab.ipynb) — серия завершена, [сравнение четырёх вариантов](results/colab_reuters/README.md) отделено от CPU.
+- [FD001](colab/fd001_on_colab.ipynb) — проверка и полная серия прогноза ресурса. Для GPU-серии установите `FULL = True` и выполните ячейки по порядку. Архив появится в `MyDrive/nnlab/coursework-fd001`.
+
 
 В исходных ноутбуках указаны дополнительные зависимости и пути к Google Drive. Проверьте пути перед запуском. Для ЛР3 важен порядок ячеек, поскольку второе задание переопределяет имена первого. В ЛР5 оставьте `CLEANUP_SNAPSHOTS = False` для сохранения снимков. Для тяжёлых экспериментов потребуется отдельный сеанс с GPU.
 

@@ -5,3 +5,4 @@ from . import autoencoder  # noqa: F401
 from . import pets  # noqa: F401
 from . import nodes  # noqa: F401
 from . import text  # noqa: F401
+from . import rul  # noqa: F401

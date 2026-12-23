@@ -24,7 +24,14 @@ from ..core import seeding
 from ..core.registry import build_dataset, build_model, count_params
 from .callbacks import Checkpointer, EarlyStopping
 
+
+class RULMSE(nn.Module):
+    def forward(self, pred, target):
+        return ((pred.float() - target) / 150).square().mean()
+
+
 _LOSSES = {
+    "rul_mse": RULMSE,
     "mse": nn.MSELoss,
     "l1": nn.L1Loss,
     "ce": nn.CrossEntropyLoss,
@@ -54,20 +61,26 @@ def _make_loader(dataset, cfg: dict, *, shuffle: bool) -> DataLoader | None:
         return None
     batch_size = min(cfg["train"]["batch_size"], len(dataset))
     workers = _resolve_workers(cfg["num_workers"], len(dataset))
+    generator = seeding.make_generator(cfg["seed"])
+    sampler = None
+    if hasattr(dataset, "batch_sampler"):
+        sampler = dataset.batch_sampler(batch_size, generator, shuffle)
+    options = dict(batch_sampler=sampler) if sampler is not None else dict(
+        batch_size=batch_size, shuffle=shuffle
+    )
     return DataLoader(
         dataset,
-        batch_size=batch_size,
-        shuffle=shuffle,
+        **options,
         collate_fn=getattr(dataset, "collate", None),
         num_workers=workers,
         worker_init_fn=seeding.worker_init_fn if workers > 0 else None,
-        generator=seeding.make_generator(cfg["seed"]),
+        generator=generator,
         drop_last=False,
         pin_memory=False,
     )
 
 
-def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batches=None):
+def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batches=None, clip_norm=None):
     """Одна эпоха. optimizer=None -> режим оценки."""
     training = optimizer is not None
     model.train(training)
@@ -79,7 +92,8 @@ def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batch
         for i, (x, y) in enumerate(loader):
             if limit_batches is not None and i >= limit_batches:
                 break
-            x = x.to(precision.device, non_blocking=True)
+            inputs = x if isinstance(x, tuple) else (x,)
+            x = inputs[0].to(precision.device, non_blocking=True)
             y = y.to(precision.device, non_blocking=True)
 
             if training:
@@ -90,7 +104,7 @@ def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batch
                 dtype=precision.dtype,
                 enabled=precision.use_amp,
             ):
-                out = model(x)
+                out = model(x, *inputs[1:])
                 loss = loss_fn(out, y)
                 if training and getattr(model, "l1", 0):
                     loss = loss + model.penalty()
@@ -98,10 +112,15 @@ def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batch
             if training:
                 if scaler is not None:
                     scaler.scale(loss).backward()
+                    if clip_norm:
+                        scaler.unscale_(optimizer)
+                        nn.utils.clip_grad_norm_(model.parameters(), clip_norm)
                     scaler.step(optimizer)
                     scaler.update()
                 else:
                     loss.backward()
+                    if clip_norm:
+                        nn.utils.clip_grad_norm_(model.parameters(), clip_norm)
                     optimizer.step()
 
             batch_n = x.size(0)
@@ -134,7 +153,7 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
     train_loader = _make_loader(bundle.train, cfg, shuffle=True)
     val_loader = _make_loader(bundle.val, cfg, shuffle=False)
     test_loader = None
-    if cfg.get("evaluate_test", True) and not (cfg["smoke"] and cfg["data"]["name"] in ("pet37", "reuters")):
+    if cfg.get("evaluate_test", True) and not (cfg["smoke"] and cfg["data"]["name"] in ("pet37", "reuters", "fd001")):
         test_loader = _make_loader(bundle.test, cfg, shuffle=False)
     train_eval = (_make_loader(bundle.meta["train_eval"], cfg, shuffle=False)
                   if "train_eval" in bundle.meta else train_loader)
@@ -187,7 +206,7 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
             for group in optimizer.param_groups:
                 group["lr"] = phase["lr"]
         train_loss, tr_pred, tr_true = _run_epoch(
-            model, train_loader, loss_fn, optimizer, precision, scaler, limit
+            model, train_loader, loss_fn, optimizer, precision, scaler, limit, tcfg.get("clip_norm")
         )
         history["x"].append(epoch)
         history["loss"].append(train_loss)
@@ -227,6 +246,11 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
         if loader is None:
             continue
         loss_value, pred, true = _run_epoch(model, loader, loss_fn, None, precision, None, limit)
+        if tcfg["loss"] == "rul_mse":
+            final[f"{split}_mae"] = metrics_mod.mae(pred,true)
+            if split == "test":
+                diff = pred.astype(np.float64) - true
+                final["test_nasa_score"] = float(np.expm1(np.where(diff < 0, -diff / 13, diff / 10)).sum())
         final[f"{split}_loss"] = loss_value
         final[f"{split}_{metric_name}"] = metrics_mod.compute(metric_name, pred, true)
 
