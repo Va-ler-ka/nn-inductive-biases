@@ -1,0 +1,18 @@
+name: Огонь · перенос с Pet
+num_workers: 0
+evaluate_test: false
+save_weights: true
+data: {name: fire_masks}
+model: {name: unet, pet_weights: data/unet_mobilenetv2_pets.pt}
+train:
+  epochs: 40
+  batch_size: 16
+  optimizer: adam
+  lr: 0.001
+  encoder_lr: 0.0001
+  loss: seg_dice
+  metric: iou_c1
+  metric_mode: max
+  checkpoint_every: 5
+  early_stopping: {patience: 40}
+  finetune: {after: 20, first: 0, lr: 0.0001}

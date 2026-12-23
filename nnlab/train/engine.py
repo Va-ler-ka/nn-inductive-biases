@@ -20,7 +20,7 @@ from ..core import config as cfg_mod
 from ..core import device as dev_mod
 from ..core import metrics as metrics_mod
 from ..core import results as results_mod
-from ..core import seeding
+from ..core import seeding, segmentation
 from ..core.registry import build_dataset, build_model, count_params
 from .callbacks import Checkpointer, EarlyStopping
 
@@ -31,6 +31,8 @@ class RULMSE(nn.Module):
 
 
 _LOSSES = {
+    "seg_ce": segmentation.SegLoss,
+    "seg_dice": lambda: segmentation.SegLoss(dice=True),
     "rul_mse": RULMSE,
     "mse": nn.MSELoss,
     "l1": nn.L1Loss,
@@ -80,13 +82,14 @@ def _make_loader(dataset, cfg: dict, *, shuffle: bool) -> DataLoader | None:
     )
 
 
-def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batches=None, clip_norm=None):
+def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batches=None, clip_norm=None, regions=False):
     """Одна эпоха. optimizer=None -> режим оценки."""
     training = optimizer is not None
     model.train(training)
 
     total_loss, total_n = 0.0, 0
     preds, targets = [], []
+    matrices = None
 
     with torch.set_grad_enabled(training):
         for i, (x, y) in enumerate(loader):
@@ -126,14 +129,23 @@ def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batch
             batch_n = x.size(0)
             total_loss += loss.item() * batch_n
             total_n += batch_n
+            if isinstance(loss_fn, segmentation.SegLoss):
+                matrices = segmentation.update(matrices, out, y, regions)
+                continue
             preds.append(out.detach().float().cpu().numpy())
             targets.append(y.detach().cpu().numpy())
 
+    if matrices is not None:
+        return total_loss / max(total_n, 1), segmentation.scores(matrices), None
     return (
         total_loss / max(total_n, 1),
         np.concatenate(preds),
         np.concatenate(targets),
     )
+
+
+def _metric(name, pred, true):
+    return pred[name] if isinstance(pred, dict) else metrics_mod.compute(name, pred, true)
 
 
 def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
@@ -153,14 +165,15 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
     train_loader = _make_loader(bundle.train, cfg, shuffle=True)
     val_loader = _make_loader(bundle.val, cfg, shuffle=False)
     test_loader = None
-    if cfg.get("evaluate_test", True) and not (cfg["smoke"] and cfg["data"]["name"] in ("pet37", "reuters", "fd001")):
+    if cfg.get("evaluate_test", True) and not (cfg["smoke"] and cfg["data"]["name"] in ("pet37", "reuters", "fd001", "pet_masks", "fire_masks")):
         test_loader = _make_loader(bundle.test, cfg, shuffle=False)
     train_eval = (_make_loader(bundle.meta["train_eval"], cfg, shuffle=False)
                   if "train_eval" in bundle.meta else train_loader)
 
     model = build_model(cfg, bundle.meta).to(device)
     loss_fn = _LOSSES[tcfg["loss"]]()
-    optimizer = _OPTIMIZERS[tcfg["optimizer"]](model.parameters(), lr=tcfg["lr"], **tcfg.get("optimizer_options", {}))
+    params = model.optimizer_groups(tcfg["encoder_lr"]) if "encoder_lr" in tcfg else model.parameters()
+    optimizer = _OPTIMIZERS[tcfg["optimizer"]](params, lr=tcfg["lr"], **tcfg.get("optimizer_options", {}))
     scaler = torch.amp.GradScaler(device.type) if precision.use_scaler else None
 
     metric_name = tcfg["metric"]
@@ -204,21 +217,22 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
         if phase and epoch == max(start_epoch, phase["after"]) + 1:
             model.unfreeze(phase["first"])
             for group in optimizer.param_groups:
-                group["lr"] = phase["lr"]
+                if "encoder_lr" not in tcfg or group.get("encoder"):
+                    group["lr"] = phase["lr"]
         train_loss, tr_pred, tr_true = _run_epoch(
             model, train_loader, loss_fn, optimizer, precision, scaler, limit, tcfg.get("clip_norm")
         )
         history["x"].append(epoch)
         history["loss"].append(train_loss)
         history[f"train_{metric_name}"].append(
-            metrics_mod.compute(metric_name, tr_pred, tr_true)
+            _metric(metric_name, tr_pred, tr_true)
         )
 
         if val_loader is not None:
             val_loss, va_pred, va_true = _run_epoch(
                 model, val_loader, loss_fn, None, precision, None, limit
             )
-            val_metric = metrics_mod.compute(metric_name, va_pred, va_true)
+            val_metric = _metric(metric_name, va_pred, va_true)
             history["val_loss"].append(val_loss)
             history[f"val_{metric_name}"].append(val_metric)
             if stopper is not None and stopper.step(val_metric, epoch, model):
@@ -245,14 +259,18 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
     for split, loader in (("train", train_eval), ("val", val_loader), ("test", test_loader)):
         if loader is None:
             continue
-        loss_value, pred, true = _run_epoch(model, loader, loss_fn, None, precision, None, limit)
+        loss_value, pred, true = _run_epoch(
+            model, loader, loss_fn, None, precision, None, limit, regions=split != "train"
+        )
+        if isinstance(pred, dict):
+            final.update({f"{split}_{k}": v for k, v in pred.items()})
         if tcfg["loss"] == "rul_mse":
             final[f"{split}_mae"] = metrics_mod.mae(pred,true)
             if split == "test":
                 diff = pred.astype(np.float64) - true
                 final["test_nasa_score"] = float(np.expm1(np.where(diff < 0, -diff / 13, diff / 10)).sum())
         final[f"{split}_loss"] = loss_value
-        final[f"{split}_{metric_name}"] = metrics_mod.compute(metric_name, pred, true)
+        final[f"{split}_{metric_name}"] = _metric(metric_name, pred, true)
 
     if cfg.get("save_weights") and not cfg["smoke"]:
         ckpt.dir.mkdir(parents=True, exist_ok=True)

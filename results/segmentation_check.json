@@ -1,0 +1,44 @@
+{
+  "device": "cpu",
+  "precision": "fp32",
+  "fire": {
+    "weights": "unet_mobilenetv2_fire.pt",
+    "variant": "fire_from_pets",
+    "sizes": {
+      "n_train": 105,
+      "n_val": 23,
+      "n_test": 22
+    },
+    "test": {
+      "miou": 0.7606782732638508,
+      "accuracy": 0.9739823774857954,
+      "iou_c0": 0.973134174430197,
+      "dice_c0": 0.9863841871891144,
+      "iou_c1": 0.5482223720975046,
+      "dice_c1": 0.7081959051590018,
+      "boundary_miou": 0.48875413611427687,
+      "inner_miou": 0.8311085624413665
+    }
+  },
+  "pets": {
+    "weights": "unet_mobilenetv2_pets.pt",
+    "variant": "no_freeze",
+    "sizes": {
+      "n_train": 2944,
+      "n_val": 736,
+      "n_test": 3669
+    },
+    "test": {
+      "miou": 0.750074231441821,
+      "accuracy": 0.9078393594612377,
+      "iou_c0": 0.839795590920824,
+      "dice_c0": 0.9129227127895262,
+      "iou_c1": 0.9138419374365137,
+      "dice_c1": 0.9549816205413022,
+      "iou_c2": 0.49658516596812485,
+      "dice_c2": 0.6636243325943822,
+      "boundary_miou": 0.5168352680516303,
+      "inner_miou": 0.7878460384741467
+    }
+  }
+}

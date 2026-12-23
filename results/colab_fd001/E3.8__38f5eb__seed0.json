@@ -1,0 +1,110 @@
+{
+  "exp_id": "E3.8",
+  "name": "fd001_lengths",
+  "seed": 0,
+  "config_hash": "38f5eb",
+  "data": {
+    "name": "fd001",
+    "n_train": 6240,
+    "n_val": 3289,
+    "n_test": 100
+  },
+  "model": {
+    "name": "rul_lstm",
+    "params_total": 124993,
+    "params_trainable": 124993
+  },
+  "train": {
+    "epochs_run": 3,
+    "epochs_planned": 3,
+    "early_stopped": false,
+    "best_epoch": null,
+    "wall_time_s": 11.69,
+    "wall_time_per_epoch_s": 3.897,
+    "peak_mem_mb": 37.9,
+    "resumed_from_step": 0
+  },
+  "metrics": {
+    "train_mae": 14.394601821899414,
+    "train_loss": 0.015293020361031476,
+    "train_rmse": 18.54974365234375,
+    "val_mae": 13.123814582824707,
+    "val_loss": 0.012421637689861298,
+    "val_rmse": 16.717859268188477
+  },
+  "history": {
+    "x_unit": "epoch",
+    "x": [
+      1,
+      2,
+      3
+    ],
+    "loss": [
+      0.03719138828321145,
+      0.025841224207901036,
+      0.019153393036088883
+    ],
+    "val_loss": [
+      0.019969847512437956,
+      0.016194982334500174,
+      0.012421637689861298
+    ],
+    "val_rmse": [
+      21.197206497192383,
+      19.088926315307617,
+      16.717859268188477
+    ],
+    "train_rmse": [
+      28.927602767944336,
+      24.112808227539062,
+      20.759366989135742
+    ]
+  },
+  "env": {
+    "torch": "2.14.1+cu130",
+    "python": "3.13.18",
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "host": "colab",
+    "precision": "bf16",
+    "num_workers": 0
+  },
+  "config": {
+    "seed": 0,
+    "device": "auto",
+    "amp": true,
+    "smoke": false,
+    "resume": true,
+    "num_workers": 0,
+    "train": {
+      "epochs": 3,
+      "batch_size": 32,
+      "lr": 0.001,
+      "optimizer": "adamw",
+      "loss": "rul_mse",
+      "metric": "rmse",
+      "metric_mode": "min",
+      "early_stopping": null,
+      "checkpoint_every": 5,
+      "log_unit": "epoch",
+      "optimizer_options": {
+        "weight_decay": 0.0
+      },
+      "clip_norm": 1.0
+    },
+    "name": "fd001_lengths",
+    "evaluate_test": false,
+    "save_weights": false,
+    "data": {
+      "name": "fd001",
+      "split_seed": 0,
+      "padding": "batch"
+    },
+    "model": {
+      "name": "rul_lstm",
+      "hidden": 128,
+      "batch_norm": false
+    },
+    "exp_id": "E3.8"
+  }
+}

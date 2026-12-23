@@ -5,6 +5,8 @@ from torch import nn
 from torchvision.models import mobilenet_v2, MobileNet_V2_Weights
 from torchvision.models.feature_extraction import create_feature_extractor
 
+from ..core.registry import register_model
+
 NUM_CLASSES, IMG_SIZE = 3, 128
 
 # Слои MobileNetV2 для сквозных соединений: имена Keras -> узлы torchvision.
@@ -67,6 +69,7 @@ class UNet(nn.Module):
         self.encoder = create_feature_extractor(
             mobilenet_v2(weights=weights), return_nodes=SKIP_NODES
         )
+        self.first = 0
         self.skips = skips
 
         # число каналов на выходах энкодера узнаём пробным прогоном,
@@ -95,3 +98,47 @@ class UNet(nn.Module):
             if self.skips:
                 x = torch.cat([x, skip], dim=1)
         return self.last(x)
+
+    def unfreeze(self, first):
+        if not 0 <= first <= N_ENC_BLOCKS:
+            raise ValueError(first)
+        self.first = first
+        for name, param in self.encoder.named_parameters():
+            param.requires_grad_(int(name.split(".")[1]) >= first)
+
+    def train(self, mode=True):
+        super().train(mode)
+        for name, module in self.encoder.named_modules():
+            if isinstance(module, nn.BatchNorm2d) and int(name.split(".")[1]) < self.first:
+                module.eval()
+        return self
+
+    def optimizer_groups(self, encoder_lr):
+        return [
+            {"params": self.encoder.parameters(), "lr": encoder_lr, "encoder": True},
+            {"params": [*self.ups.parameters(), *self.last.parameters()]},
+        ]
+
+
+def load_lab4(path):
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    model = UNet(num_classes=payload["num_classes"], pretrained=False, **payload["model_kw"])
+    model.load_state_dict(payload["state_dict"])
+    return model
+
+
+@register_model("unet")
+def build_unet(*, data_meta, frozen_until=18, pet_weights=None, **kwargs):
+    if pet_weights:
+        if data_meta["out_features"] != 2 or kwargs:
+            raise ValueError("Для переноса Pet → огонь архитектура задаётся весами ЛР4")
+        model = load_lab4(pet_weights)
+        if model.last.out_channels != 3:
+            raise ValueError("Нужны веса трёхклассовой модели Pet")
+        model.last = nn.ConvTranspose2d(
+            model.last.in_channels, 2, 3, stride=2, padding=1, output_padding=1
+        )
+    else:
+        model = UNet(num_classes=data_meta["out_features"], **kwargs)
+    model.unfreeze(frozen_until)
+    return model

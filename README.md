@@ -2,7 +2,7 @@
 
 [Готовность и сценарий демо](defence/status.md) · [Запуск в Colab](colab/run_on_colab.ipynb) · [Графики ЛР5](results/pix2pix/README.md)
 
-[Pet-37 и test](results/pets.md) · [Графы и доля разметки](results/graphs.md) · [Маскирование BiLSTM](results/reuters_batches.md) · [Reuters на T4](results/colab_reuters/README.md) · [Новый запуск FD001](colab/fd001_on_colab.ipynb)
+[Pet-37 и test](results/pets.md) · [Графы и доля разметки](results/graphs.md) · [Маскирование BiLSTM](results/reuters_batches.md) · [Reuters на T4](results/colab_reuters/README.md) · [FD001 на T4](results/colab_fd001/README.md) · [Сегментация в Colab](colab/segmentation_on_colab.ipynb)
 
 **[Читать курсовую](defence/coursework.md)** · [Общий реестр](results/summary.md) · [Результаты Colab](results/colab.md) · [План экспериментов v3](PROJECT_SPEC.md)
 
@@ -19,7 +19,7 @@
 | [ЛР5](colab/NN_lab5.ipynb) | Генерация facades и Pet, два полных прогона и валидация, test предстоит | [pix2pix](nnlab/models/pix2pix.py) |
 | [ЛР6](colab/NN_lab6_last.ipynb) | Граф цитирования Cora, молекулы BBBP | [MLP и GNN для Cora](nnlab/models/graph.py) |
 
-Модули содержат выбранные модели из каждой работы. Общий цикл обучения поддерживает E1.1–E1.5, E2.1–E2.4, E3.1, E3.2, E3.5–E3.9, E4.1–E4.2 и парные варианты E5.5–E5.6. Остальные полные процедуры обучения пока находятся в ноутбуках.
+Модули содержат выбранные модели из каждой работы. Общий цикл обучения поддерживает E1.1–E1.5, E2.1–E2.4, E3.1, E3.2, E3.5–E3.9, E4.1–E4.2, сегментацию E4.4–E4.9 и парные варианты E5.5–E5.6. Остальные полные процедуры обучения пока находятся в ноутбуках.
 
 ![Переобучение на плоскости](results/plane.png)
 
@@ -80,6 +80,7 @@ python -m scripts.run --exp E4.2 --smoke
 ## Работа в Colab
 
 - [Reuters](colab/reuters_on_colab.ipynb) — серия завершена, [сравнение четырёх вариантов](results/colab_reuters/README.md) отделено от CPU.
+- [Сегментация Pet и огня](colab/segmentation_on_colab.ipynb) — сравнение U-Net с разными декодерами и схемами обучения. [Данные и запуск](defence/status.md#сегментация-pet-и-огня) · [Проверка весов ЛР4](results/segmentation_check.json).
 - [FD001](colab/fd001_on_colab.ipynb) — проверка и полная серия прогноза ресурса. Для GPU-серии установите `FULL = True` и выполните ячейки по порядку. Архив появится в `MyDrive/nnlab/coursework-fd001`.
 
 
