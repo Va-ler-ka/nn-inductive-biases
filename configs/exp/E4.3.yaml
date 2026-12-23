@@ -1,0 +1,16 @@
+name: Pet 128 · восстановление яркости
+num_workers: 0
+evaluate_test: false
+save_weights: true
+data: {name: pet_noise, noise_seed: 0, sigma: 0.25}
+model: {name: unet, skips: false, reconstruct: true}
+train:
+  epochs: 20
+  batch_size: 64
+  lr: 0.001
+  encoder_lr: 0.0001
+  loss: mse
+  metric: rmse
+  metric_mode: min
+  checkpoint_every: 5
+  early_stopping: {patience: 20}

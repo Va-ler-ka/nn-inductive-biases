@@ -31,9 +31,35 @@ def validate(cfg, r):
 
 
 if __name__ == "__main__":
+    import argparse
+    import json
+    import torch
+
     import nnlab.data
     import nnlab.models  # noqa: F401
+    from nnlab.core import results
     from nnlab.train.engine import run_experiment
 
-    for cfg in plan(False):
-        run_experiment(cfg)
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--fire-cpu", action="store_true", help="Дополнить только отсутствующие журналы огня на CPU"
+    )
+    args = parser.parse_args()
+    if args.fire_cpu:
+        torch.set_num_threads(4)
+        results.RUNS_DIR = results.REPO_ROOT / "results/fire_cpu"
+        for cfg in plan(True):
+            if cfg["data"]["name"] != "fire_masks":
+                continue
+            path = results.RUNS_DIR / (run_id(cfg) + ".json")
+            if path.exists():
+                r = json.loads(path.read_text(encoding="utf8"))
+                validate(cfg, r)
+                print("Уже выполнен", path.name)
+            else:
+                if torch.cuda.is_available():
+                    raise RuntimeError("Для повтора CPU задайте CUDA_VISIBLE_DEVICES=-1 до запуска")
+                validate(cfg, run_experiment(cfg))
+    else:
+        for cfg in plan(False):
+            run_experiment(cfg)

@@ -63,6 +63,7 @@ class UNet(nn.Module):
         decoder_filters=(512, 256, 128, 64),
         pretrained=True,
         img_size=IMG_SIZE,
+        reconstruct=False,
     ):
         super().__init__()
         weights = MobileNet_V2_Weights.IMAGENET1K_V1 if pretrained else None
@@ -70,6 +71,7 @@ class UNet(nn.Module):
             mobilenet_v2(weights=weights), return_nodes=SKIP_NODES
         )
         self.first = 0
+        self.reconstruct = reconstruct
         self.skips = skips
 
         # число каналов на выходах энкодера узнаём пробным прогоном,
@@ -97,7 +99,8 @@ class UNet(nn.Module):
             x = up(x)
             if self.skips:
                 x = torch.cat([x, skip], dim=1)
-        return self.last(x)
+        logits = self.last(x)
+        return logits.sigmoid() if self.reconstruct else logits
 
     def unfreeze(self, first):
         if not 0 <= first <= N_ENC_BLOCKS:

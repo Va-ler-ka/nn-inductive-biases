@@ -90,6 +90,7 @@ def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batch
     total_loss, total_n = 0.0, 0
     preds, targets = [], []
     matrices = None
+    image_mse = False
 
     with torch.set_grad_enabled(training):
         for i, (x, y) in enumerate(loader):
@@ -132,9 +133,16 @@ def _run_epoch(model, loader, loss_fn, optimizer, precision, scaler, limit_batch
             if isinstance(loss_fn, segmentation.SegLoss):
                 matrices = segmentation.update(matrices, out, y, regions)
                 continue
+            if isinstance(loss_fn, nn.MSELoss) and y.ndim == 4:
+                image_mse = True
+                continue
             preds.append(out.detach().float().cpu().numpy())
             targets.append(y.detach().cpu().numpy())
 
+    if image_mse:
+        # Изображения одного размера. Не храним все пиксели эпохи в памяти.
+        mse = total_loss / total_n
+        return mse, {"rmse": mse**0.5, "psnr": float(-10 * np.log10(max(mse, 1e-10)))}, None
     if matrices is not None:
         return total_loss / max(total_n, 1), segmentation.scores(matrices), None
     return (
@@ -171,6 +179,10 @@ def run_experiment(cfg: dict, *, verbose: bool = True) -> dict:
                   if "train_eval" in bundle.meta else train_loader)
 
     model = build_model(cfg, bundle.meta).to(device)
+    if cfg["model"]["name"] == "pix2pix":
+        from .pix2pix import run_steps
+
+        return run_steps(cfg, bundle, model, precision, verbose)
     loss_fn = _LOSSES[tcfg["loss"]]()
     params = model.optimizer_groups(tcfg["encoder_lr"]) if "encoder_lr" in tcfg else model.parameters()
     optimizer = _OPTIMIZERS[tcfg["optimizer"]](params, lr=tcfg["lr"], **tcfg.get("optimizer_options", {}))

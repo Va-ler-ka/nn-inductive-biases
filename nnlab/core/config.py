@@ -126,12 +126,15 @@ def apply_smoke(cfg: dict) -> dict:
     if not cfg.get("smoke"):
         return cfg
     cfg = copy.deepcopy(cfg)
+    if cfg["model"]["name"] == "pix2pix":
+        cfg["train"].update(steps=2, validate_every=2, log_every=1)
+        return cfg
     cfg["train"]["epochs"] = 2
     cfg["train"]["early_stopping"] = None
     cfg["train"]["limit_batches"] = 2
     if cfg["train"].get("finetune"):
         cfg["train"]["finetune"]["after"] = 1
-    if cfg["data"]["name"] in ("pet37", "reuters", "fd001", "pet_masks", "fire_masks"):
+    if cfg["data"]["name"] in ("pet37", "reuters", "fd001", "pet_masks", "fire_masks", "pet_noise"):
         cfg["train"]["batch_size"] = min(4, cfg["train"]["batch_size"])
     cfg["num_workers"] = 0
     return cfg

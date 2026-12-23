@@ -3,6 +3,8 @@
 import torch
 from torch import nn
 
+from ..core.registry import register_model
+
 
 LEAKY_SLOPE = 0.2  # как в статье. LeakyReLU() в Keras по умолчанию даёт 0.3, в PyTorch - 0.01,
 # поэтому задаём явно
@@ -153,3 +155,8 @@ def make_optimizers(generator, discriminator):
         torch.optim.Adam(generator.parameters(), lr=2e-4, betas=(0.5, 0.999)),
         torch.optim.Adam(discriminator.parameters(), lr=2e-4, betas=(0.5, 0.999)),
     )
+
+
+@register_model("pix2pix")
+def build_pix2pix(*, data_meta):
+    return nn.ModuleDict({"G": Generator(), "D": Discriminator()})

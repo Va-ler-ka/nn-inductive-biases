@@ -2,11 +2,26 @@
 
 [Готовность и сценарий демо](defence/status.md) · [Запуск в Colab](colab/run_on_colab.ipynb) · [Графики ЛР5](results/pix2pix/README.md)
 
-[Pet-37 и test](results/pets.md) · [Графы и доля разметки](results/graphs.md) · [Маскирование BiLSTM](results/reuters_batches.md) · [Reuters на T4](results/colab_reuters/README.md) · [FD001 на T4](results/colab_fd001/README.md) · [Сегментация в Colab](colab/segmentation_on_colab.ipynb)
+[Pet-37 и test](results/pets.md) · [Графы и доля разметки](results/graphs.md) · [Маскирование BiLSTM](results/reuters_batches.md) · [Reuters на T4](results/colab_reuters/README.md) · [FD001 на T4](results/colab_fd001/README.md) · [Сегментация Pet](results/colab_segmentation/README.md) · [Огонь](results/fire_cpu/README.md)
 
 **[Читать курсовую](defence/coursework.md)** · [Общий реестр](results/summary.md) · [Результаты Colab](results/colab.md) · [План экспериментов v3](PROJECT_SPEC.md)
 
 Когда модели помогает знание о структуре данных? В шести лабораторных работах на PyTorch сравниваются полносвязные, свёрточные, рекуррентные и графовые сети. На Reuters сильнее оказался мешок слов, на телеметрии выиграла LSTM, на Cora — графовая сеть. В отчёте разобраны условия и ограничения этих сравнений.
+
+## Показ без GPU и сети
+
+Шесть ноутбуков читают опубликованные отчёты и метрики. Для запуска откройте нужный файл в Jupyter и выполните все ячейки. Примеры с исходными фотографиями подгружаются только при наличии локальных файлов.
+
+| Лабораторная | Пункты методички | Эксперименты |
+|---|---|---|
+| [1 · Переобучение](defence/lab1.ipynb) | З1–З5. Регрессия, границы классов и валидация | E1.1–E1.5 |
+| [2 · Изображения](defence/lab2.ipynb) | З1.1–З1.5, З2.1–З2.3. Перенос и автоэнкодеры | E2.1–E2.5, E4.1–E4.3 |
+| [3 · Последовательности](defence/lab3.ipynb) | З1.1–З1.5, З2.1–З2.11. Reuters и телеметрия | E3.1–E3.9 |
+| [4 · Сегментация](defence/lab4.ipynb) | З1.1–З1.3, З2.1–З2.4. Границы и перенос на огонь | E4.4–E4.10 |
+| [5 · Генерация](defence/lab5.ipynb) | З1.1–З1.4, З2.1–З2.3. Выбор шага pix2pix | E4.11–E4.13 |
+| [6 · Графы](defence/lab6.ipynb) | З1.1–З1.2, З2.1–З2.3. Cora, BBBP и граф соседей | E5.1–E5.6 |
+
+[Статус по пунктам](defence/status.md) различает архивные результаты и повторы в общем движке. [Следующая серия M4 в Colab](colab/m4_on_colab.ipynb) включает проверку генераторов Pet и четыре режима шумоподавления.
 
 ## Карта проекта
 
@@ -16,10 +31,10 @@
 | [ЛР2](colab/NN_lab2_last.ipynb) | MobileNetV2 на 10 породах Pet, устранение шума на MNIST и Pet | [Автоэнкодер](nnlab/models/autoencoder.py) |
 | [ЛР3](colab/NN_lab3_last.ipynb) | Новости Reuters и остаточный ресурс двигателей FD001 | [BiLSTM](nnlab/models/text.py), [MLP и LSTM для FD001](nnlab/models/rul.py) |
 | [ЛР4](colab/NN_lab4_last.ipynb) | Сегментация Pet и огня, абляция сквозных соединений | [U-Net](nnlab/models/segmentation.py) |
-| [ЛР5](colab/NN_lab5.ipynb) | Генерация facades и Pet, два полных прогона и валидация, test предстоит | [pix2pix](nnlab/models/pix2pix.py) |
+| [ЛР5](colab/NN_lab5.ipynb) | Генерация facades и Pet, выбор по валидации и парный тест facades | [pix2pix](nnlab/models/pix2pix.py) |
 | [ЛР6](colab/NN_lab6_last.ipynb) | Граф цитирования Cora, молекулы BBBP | [MLP и GNN для Cora](nnlab/models/graph.py) |
 
-Модули содержат выбранные модели из каждой работы. Общий цикл обучения поддерживает E1.1–E1.5, E2.1–E2.4, E3.1, E3.2, E3.5–E3.9, E4.1–E4.2, сегментацию E4.4–E4.9 и парные варианты E5.5–E5.6. Остальные полные процедуры обучения пока находятся в ноутбуках.
+Модули содержат выбранные модели из каждой работы. Общий цикл обучения поддерживает E1.1–E1.5, E2.1–E2.4, E3.1, E3.2, E3.5–E3.9, E4.1–E4.3, сегментацию E4.4–E4.9, pix2pix E4.11 и E4.13, парные варианты E5.5–E5.6. Остальные полные процедуры обучения пока находятся в ноутбуках.
 
 ![Переобучение на плоскости](results/plane.png)
 
